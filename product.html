@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Product — PokeWorld Hub</title>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div id="navHost"></div>
+<section class="container" style="padding:2rem 1.25rem">
+  <div id="detail"></div>
+  <div style="margin-top:5rem">
+    <div class="section-head"><h2>You May <span class="accent">Also Like</span></h2></div>
+    <div class="products-grid" id="related"></div>
+  </div>
+</section>
+<div id="footerHost"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+mountLayout("shop");
+const id = new URLSearchParams(location.search).get("id");
+const p = PRODUCTS.find(x => x.id === id);
+let qty = 1;
+
+if (!p) {
+  document.getElementById("detail").innerHTML = `<div class="empty-state"><span class="emoji">❓</span><h2>Product not found</h2><a href="shop.html" class="btn btn-electric" style="margin-top:1rem">Back to Shop</a></div>`;
+} else {
+  const wished = isWishlisted(p.id);
+  document.getElementById("detail").innerHTML = `
+  <a href="shop.html" style="color:var(--muted)">← Back to shop</a>
+  <div class="detail-grid">
+    <div class="detail-img"><img src="${p.image}" alt="${p.name}"/></div>
+    <div class="detail-info">
+      <span class="product-cat">${p.category}</span>
+      <h1>${p.name}</h1>
+      <div class="product-rating"><span class="stars">${stars(p.rating)}</span> <span>${p.rating} (${p.reviews} reviews)</span></div>
+      <div class="detail-price">$${p.price.toFixed(2)} ${p.oldPrice?`<span class="old-price">$${p.oldPrice.toFixed(2)}</span>`:""}</div>
+      <p style="color:var(--muted);line-height:1.7">${p.description}</p>
+      <div class="qty-row">
+        <div class="qty-box">
+          <button onclick="qty=Math.max(1,qty-1);document.getElementById('qtyV').textContent=qty">−</button>
+          <span id="qtyV">1</span>
+          <button onclick="qty++;document.getElementById('qtyV').textContent=qty">+</button>
+        </div>
+        <button class="btn btn-electric" onclick="addToCart('${p.id}',qty)">🛒 Add to Cart</button>
+        <button class="btn btn-outline" onclick="toggleWishlist('${p.id}')">❤️ Wishlist</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem;text-align:center">
+        <div style="padding:1rem;background:#fff;border-radius:.75rem;box-shadow:var(--shadow-card)"><div style="font-size:1.5rem">🚚</div><div style="font-size:.8rem;color:var(--muted)">Free Shipping $50+</div></div>
+        <div style="padding:1rem;background:#fff;border-radius:.75rem;box-shadow:var(--shadow-card)"><div style="font-size:1.5rem">↩️</div><div style="font-size:.8rem;color:var(--muted)">30-Day Returns</div></div>
+        <div style="padding:1rem;background:#fff;border-radius:.75rem;box-shadow:var(--shadow-card)"><div style="font-size:1.5rem">⚡</div><div style="font-size:.8rem;color:var(--muted)">Authentic Quality</div></div>
+      </div>
+    </div>
+  </div>`;
+  const related = PRODUCTS.filter(x => x.category === p.category && x.id !== p.id).slice(0,4);
+  document.getElementById("related").innerHTML = related.map(productCardHTML).join("");
+}
+</script>
+</body>
+</html>

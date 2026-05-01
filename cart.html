@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Cart — PokeWorld Hub</title>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div id="navHost"></div>
+<section class="page-head"><div class="container"><h1>Your Cart</h1><p>Review your trainer haul before checkout.</p></div></section>
+<section class="container" style="padding:2rem 1.25rem 5rem">
+  <div id="cartBody"></div>
+</section>
+<div id="footerHost"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+mountLayout("");
+function render() {
+  const cart = Store.cart;
+  const host = document.getElementById("cartBody");
+  if (cart.length === 0) {
+    host.innerHTML = `<div class="empty-state"><span class="emoji">🛒</span><h2>Your cart is empty</h2><p style="color:var(--muted);margin:.5rem 0 1.5rem">Catch some products to add them here!</p><a href="shop.html" class="btn btn-electric">Start Shopping ⚡</a></div>`;
+    return;
+  }
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.quantity,0);
+  const shipping = subtotal >= 50 ? 0 : 7.99;
+  const total = subtotal + shipping;
+  host.innerHTML = `
+  <div class="cart-layout">
+    <div class="cart-items">
+      ${cart.map(i=>`
+        <div class="cart-row">
+          <img src="${i.image}" alt="${i.name}"/>
+          <div>
+            <div style="font-weight:600">${i.name}</div>
+            <div style="color:var(--muted);font-size:.85rem">${i.category}</div>
+            <div class="qty-box" style="margin-top:.5rem;display:inline-flex">
+              <button onclick="updateQty('${i.id}',${i.quantity-1});render()">−</button>
+              <span>${i.quantity}</span>
+              <button onclick="updateQty('${i.id}',${i.quantity+1});render()">+</button>
+            </div>
+          </div>
+          <div style="font-family:'Bangers',cursive;font-size:1.3rem;color:var(--red)">$${(i.price*i.quantity).toFixed(2)}</div>
+          <button onclick="removeFromCart('${i.id}');render()" style="color:var(--red);font-size:1.3rem" title="Remove">🗑️</button>
+        </div>`).join("")}
+    </div>
+    <div class="summary">
+      <h3>Order Summary</h3>
+      <div class="summary-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+      <div class="summary-row"><span>Shipping</span><span>${shipping===0?'FREE ⚡':'$'+shipping.toFixed(2)}</span></div>
+      <div class="summary-row total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+      <button class="btn btn-electric" style="width:100%;margin-top:1rem" onclick="checkout()">Checkout 🛍️</button>
+      <a href="shop.html" style="display:block;text-align:center;margin-top:.75rem;color:#fff;opacity:.85">Continue Shopping</a>
+    </div>
+  </div>`;
+}
+function checkout() {
+  toast("Order placed! Thank you, Trainer ⚡","success");
+  Store.cart = [];
+  setTimeout(render, 600);
+}
+render();
+</script>
+</body>
+</html>

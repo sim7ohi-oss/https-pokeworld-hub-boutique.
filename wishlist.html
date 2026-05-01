@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Wishlist — PokeWorld Hub</title>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div id="navHost"></div>
+<section class="page-head"><div class="container"><h1>Your Wishlist</h1><p>Your saved Pokémon picks ❤️</p></div></section>
+<section class="container" style="padding:2rem 1.25rem 5rem">
+  <div id="wishBody"></div>
+</section>
+<div id="footerHost"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+mountLayout("");
+function render() {
+  const w = Store.wishlist;
+  const host = document.getElementById("wishBody");
+  host.innerHTML = w.length === 0
+    ? `<div class="empty-state"><span class="emoji">❤️</span><h2>No favorites yet</h2><p style="color:var(--muted);margin:.5rem 0 1.5rem">Tap the heart on any product to save it here.</p><a href="shop.html" class="btn btn-electric">Browse Products</a></div>`
+    : `<div class="products-grid">${w.map(productCardHTML).join("")}</div>`;
+}
+render();
+</script>
+</body>
+</html>

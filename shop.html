@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Shop — PokeWorld Hub</title>
+<meta name="description" content="Browse all Pokémon products: toys, clothing, cards, cups and accessories."/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div id="navHost"></div>
+
+<section class="page-head">
+  <div class="container"><h1>The Shop</h1><p>Premium Pokémon merchandise — handpicked for trainers.</p></div>
+</section>
+
+<section class="container" style="padding:2rem 1.25rem 5rem">
+  <div class="shop-toolbar">
+    <div class="search-box">🔍<input id="searchInput" placeholder="Search products..."/></div>
+    <select id="sortSel" class="select">
+      <option value="featured">Featured</option>
+      <option value="price-asc">Price: Low → High</option>
+      <option value="price-desc">Price: High → Low</option>
+      <option value="rating">Top Rated</option>
+      <option value="name">Name A–Z</option>
+    </select>
+  </div>
+  <div class="shop-layout">
+    <aside class="filters">
+      <div class="filter-group">
+        <h4>Category</h4>
+        <ul class="filter-list" id="catFilters"></ul>
+      </div>
+      <div class="filter-group">
+        <h4>Price Range</h4>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <input type="number" id="minP" placeholder="Min" style="width:70px;padding:.4rem;border:1px solid var(--border);border-radius:8px;font-family:inherit"/>
+          <span>—</span>
+          <input type="number" id="maxP" placeholder="Max" style="width:70px;padding:.4rem;border:1px solid var(--border);border-radius:8px;font-family:inherit"/>
+        </div>
+        <button class="btn btn-electric" style="margin-top:.75rem;padding:.5rem 1rem;font-size:.85rem;width:100%" onclick="render()">Apply</button>
+      </div>
+      <button class="btn btn-outline" style="width:100%" onclick="resetFilters()">Reset</button>
+    </aside>
+    <div>
+      <div id="resultCount" style="margin-bottom:1rem;color:var(--muted)"></div>
+      <div class="products-grid" id="grid"></div>
+    </div>
+  </div>
+</section>
+
+<div id="footerHost"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+mountLayout("shop");
+const params = new URLSearchParams(location.search);
+let activeCats = new Set(params.get("cat") ? [params.get("cat")] : []);
+
+const cats = ["Toys","Clothing","Cards","Cups","Accessories"];
+document.getElementById("catFilters").innerHTML = cats.map(c=>`
+  <li><label><input type="checkbox" value="${c}" ${activeCats.has(c)?'checked':''} onchange="toggleCat('${c}',this.checked)"/> ${c}</label></li>
+`).join("");
+
+function toggleCat(c, on) { on ? activeCats.add(c) : activeCats.delete(c); render(); }
+function resetFilters() {
+  activeCats.clear();
+  document.querySelectorAll('#catFilters input').forEach(i=>i.checked=false);
+  document.getElementById("minP").value = "";
+  document.getElementById("maxP").value = "";
+  document.getElementById("searchInput").value = "";
+  document.getElementById("sortSel").value = "featured";
+  render();
+}
+function render() {
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  const min = parseFloat(document.getElementById("minP").value) || 0;
+  const max = parseFloat(document.getElementById("maxP").value) || Infinity;
+  const sort = document.getElementById("sortSel").value;
+  let list = PRODUCTS.filter(p =>
+    (activeCats.size === 0 || activeCats.has(p.category)) &&
+    p.price >= min && p.price <= max &&
+    (q === "" || p.name.toLowerCase().includes(q))
+  );
+  if (sort === "price-asc") list.sort((a,b)=>a.price-b.price);
+  else if (sort === "price-desc") list.sort((a,b)=>b.price-a.price);
+  else if (sort === "rating") list.sort((a,b)=>b.rating-a.rating);
+  else if (sort === "name") list.sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById("resultCount").textContent = `${list.length} product${list.length!==1?'s':''} found`;
+  document.getElementById("grid").innerHTML = list.length ? list.map(productCardHTML).join("") :
+    `<div class="empty-state" style="grid-column:1/-1"><span class="emoji">🔍</span><h3>No products match your filters</h3></div>`;
+}
+document.getElementById("searchInput").addEventListener("input", render);
+document.getElementById("sortSel").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>

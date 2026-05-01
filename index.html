@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PokeWorld Hub — Premium Pokémon Merchandise Store</title>
+<meta name="description" content="Shop authentic Pokémon merchandise: toys, trading cards, clothing, mugs and accessories. Free shipping on orders $50+."/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div id="navHost"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="fade-up">
+      <span class="hero-eyebrow">⚡ Welcome, Trainer!</span>
+      <h1>Catch 'Em All<br/><span class="y">In Style</span></h1>
+      <p>The ultimate destination for premium Pokémon merchandise. From rare trading cards to plushies and apparel — discover gear made for true trainers.</p>
+      <div class="hero-cta">
+        <a href="shop.html" class="btn btn-electric">Shop Now ⚡</a>
+        <a href="blog.html" class="btn btn-outline" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.4)">Read Stories</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="num">500+</div><div class="lbl">Products</div></div>
+        <div class="stat"><div class="num">50K+</div><div class="lbl">Trainers</div></div>
+        <div class="stat"><div class="num">4.9★</div><div class="lbl">Reviews</div></div>
+      </div>
+    </div>
+    <div class="hero-img-wrap">
+      <img src="assets/hero-pikachu.jpg" alt="Pikachu hero" style="border-radius:2rem"/>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Shop by <span class="accent">Category</span></h2>
+      <p>Explore our curated collections for every type of trainer.</p>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="section" style="background:#fff8e0">
+  <div class="container">
+    <div class="section-head">
+      <h2><span class="accent">Trending</span> Products</h2>
+      <p>The most loved items by trainers this week.</p>
+    </div>
+    <div class="products-grid" id="trendingGrid"></div>
+    <div style="text-align:center;margin-top:2.5rem"><a href="shop.html" class="btn btn-electric">View All Products</a></div>
+  </div>
+</section>
+
+<!-- PROMO -->
+<section class="container" style="margin:5rem auto">
+  <div class="promo">
+    <div>
+      <span style="font-weight:600;font-size:.85rem;letter-spacing:.1em">⚡ LIMITED OFFER</span>
+      <h2>Mega Sale —<br/>Up to 40% Off</h2>
+      <p>Get the rarest cards, plushies and apparel at unbeatable prices. While supplies last!</p>
+      <a href="shop.html" class="btn" style="background:#fff;color:var(--red)">Shop the Sale</a>
+    </div>
+    <img src="assets/product-charizard.png" alt="Charizard"/>
+  </div>
+</section>
+
+<!-- BEST SELLERS -->
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Best <span class="accent">Sellers</span></h2><p>Top-rated picks chosen by trainers worldwide.</p></div>
+    <div class="products-grid" id="bestGrid"></div>
+  </div>
+</section>
+
+<div id="footerHost"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  mountLayout("home");
+  document.getElementById("catGrid").innerHTML = CATEGORIES.map(c => `
+    <a href="shop.html?cat=${c.name}" class="cat-card ${c.cls}">
+      <span class="emoji">${c.emoji}</span>
+      <h3>${c.name}</h3>
+    </a>`).join("");
+  document.getElementById("trendingGrid").innerHTML = PRODUCTS.filter(p=>p.trending).slice(0,8).map(productCardHTML).join("");
+  document.getElementById("bestGrid").innerHTML = PRODUCTS.filter(p=>p.bestSeller).slice(0,4).map(productCardHTML).join("");
+</script>
+</body>
+</html>
